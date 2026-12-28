@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+*.ldb
+src/collector_config_local.py
+src/ADCDACPi.py
+setup-progress.md
+src/main/*.tmp
+src/main/*Offset.txt
+.env
+*.pem
+secrets.yaml
+claude-start.sh
+.pytest_cache/

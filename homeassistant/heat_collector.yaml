@@ -1,0 +1,75 @@
+# Home Assistant package for the solar collector. Include it from configuration.yaml:
+#
+#   homeassistant:
+#     packages:
+#       heat_collector: !include heat_collector.yaml
+#
+# Do not add or change unique_id on entities that already have history: Home
+# Assistant then creates new entities. The "Roofk" spelling below stays for that reason.
+
+mqtt:
+  sensor:
+    - name: "TemperatureTankSensor"
+      unique_id: "TemperatureTankSensor_001"
+      state_topic: "TemperatureTank"
+      device_class: temperature
+      unit_of_measurement: "°C"
+      expire_after: 15
+    - name: "TemperatureRoofSensor"
+      unique_id: "TemperatureRoofkSensor_001"
+      state_topic: "TemperatureRoof"
+      device_class: temperature
+      unit_of_measurement: "°C"
+      expire_after: 15
+    - name: "SunCollectorPowerSensor"
+      state_topic: "SunCollectorPower"
+      device_class: power
+      unit_of_measurement: "W"
+      expire_after: 330
+  number:
+    - name: "Roof Offset"
+      command_topic: "tempRoofOffsetByUser"
+      state_topic: "RoofOffsetCurrent"
+      min: -30
+      max: 30
+      step: 0.1
+      mode: box
+    - name: "Tank Offset"
+      command_topic: "tempTankOffsetByUser"
+      state_topic: "TankOffsetCurrent"
+      min: -30
+      max: 30
+      step: 0.1
+      mode: box
+    - name: "Roof Reference Temperature"
+      unique_id: "RoofReferenceTemperature_001"
+      command_topic: "tempRoofReference"
+      min: -20
+      max: 120
+      step: 0.1
+      mode: box
+    - name: "Tank Reference Temperature"
+      unique_id: "TankReferenceTemperature_001"
+      command_topic: "tempTankReference"
+      min: -20
+      max: 120
+      step: 0.1
+      mode: box
+
+template:
+  - sensor:
+      - name: "Temperature Difference between roof and tank"
+        default_entity_id: sensor.suncollector_temperature_difference
+        device_class: temperature
+        unit_of_measurement: "°C"
+        availability: "{{ has_value('sensor.temperatureroofsensor') and has_value('sensor.temperaturetanksensor') }}"
+        state: "{{ states('sensor.temperatureroofsensor') | float - states('sensor.temperaturetanksensor') | float }}"
+
+sensor:
+  - platform: integration
+    source: sensor.suncollectorpowersensor
+    name: suncollector_energy_produced
+    unit_prefix: k
+    round: 2
+    max_sub_interval:
+      minutes: 5
